@@ -1,0 +1,540 @@
+{
+  "datasets": [
+    {
+      "name": "c016afda",
+      "displayName": "airports_silver_mv",
+      "config": {
+        "version": "1.1",
+        "source": "dbsql_neerat_grewal.demo.airports_silver_mv",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "7aa9666c",
+      "displayName": "lookupcodes_silver_mv",
+      "config": {
+        "version": "1.1",
+        "source": "dbsql_neerat_grewal.demo.lookupcodes_silver_mv",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a3dceb7c",
+      "displayName": "flights_silver_mv",
+      "config": {
+        "version": "1.1",
+        "source": "dbsql_neerat_grewal.demo.flights_silver_mv",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          },
+          {
+            "name": "day_of_week_label",
+            "expr": "CASE DayofWeek WHEN 1 THEN 'Monday' WHEN 2 THEN 'Tuesday' WHEN 3 THEN 'Wednesday' WHEN 4 THEN 'Thursday' WHEN 5 THEN 'Friday' WHEN 6 THEN 'Saturday' WHEN 7 THEN 'Sunday' END",
+            "comment": "Day of week name (DayofWeek 1 = Monday ... 7 = Sunday)",
+            "displayName": "Day of Week"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          },
+          {
+            "name": "flight_delays",
+            "expr": "COUNT(1) FILTER (WHERE UPPER(IsArrDelayed) IN ('YES', 'Y', 'TRUE', '1'))",
+            "comment": "Number of flights that arrived late (IsArrDelayed is yes/true)",
+            "displayName": "Flight Delays"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2de407e2",
+      "displayName": "airports_by_city_mv",
+      "config": {
+        "version": "1.1",
+        "source": "dbsql_neerat_grewal.demo.airports_by_city_mv",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "8416642a",
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "widget": {
+            "name": "2ed1fd75",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a3dceb7c",
+                  "fields": [
+                    {
+                      "name": "UniqueCarrier",
+                      "expression": "`UniqueCarrier`"
+                    },
+                    {
+                      "name": "measure(flight_delays)",
+                      "expression": "MEASURE(`flight_delays`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Flight Delays by Carrier",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "UniqueCarrier",
+                  "displayName": "Carrier",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(flight_delays)",
+                  "displayName": "Flight Delays",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "UniqueCarrier",
+                  "displayName": "Carrier",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "8474291e",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a3dceb7c",
+                  "fields": [
+                    {
+                      "name": "sum(DayofWeek)",
+                      "expression": "SUM(`DayofWeek`)"
+                    },
+                    {
+                      "name": "day_of_week_label",
+                      "expression": "`day_of_week_label`"
+                    },
+                    {
+                      "name": "measure(flight_delays)",
+                      "expression": "MEASURE(`flight_delays`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Flight Delays by Day of Week",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 5
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "day_of_week_label",
+                  "displayName": "Day of Week",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Monday",
+                        "Tuesday",
+                        "Wednesday",
+                        "Thursday",
+                        "Friday",
+                        "Saturday",
+                        "Sunday"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(flight_delays)",
+                  "displayName": "Flight Delays",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "sum(DayofWeek)",
+                  "legend": {
+                    "hideTitle": true,
+                    "hide": true
+                  },
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "scheme",
+                      "scheme": "rainbow"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 7,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "count-of-arrival-delays",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a3dceb7c",
+                  "fields": [
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    },
+                    {
+                      "name": "IsArrDelayed",
+                      "expression": "`IsArrDelayed`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Count of Arrival Delays</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "IsArrDelayed",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "NO",
+                        "color": "#13E06D"
+                      },
+                      {
+                        "value": "YES",
+                        "color": "#FE3A24"
+                      }
+                    ]
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 3,
+            "width": 5,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "58cd4a3a",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# <span style=\"text-align:center;display:block\"><span style=\"font-size: 30px;\">Flight Data Dashboard</span></span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 0,
+            "width": 5,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "year",
+            "queries": [
+              {
+                "name": "dashboards/01f1d29ad5d21c9491cf4e30d6884cf8/datasets/01f1d29afe91118083c846eee538d3d2_Year",
+                "query": {
+                  "datasetName": "a3dceb7c",
+                  "fields": [
+                    {
+                      "name": "Year",
+                      "expression": "`Year`"
+                    },
+                    {
+                      "name": "Year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Year",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "Year",
+                    "queryName": "dashboards/01f1d29ad5d21c9491cf4e30d6884cf8/datasets/01f1d29afe91118083c846eee538d3d2_Year"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "date-1",
+            "queries": [
+              {
+                "name": "dashboards/01f1d29ad5d21c9491cf4e30d6884cf8/datasets/01f1d29afe91118083c846eee538d3d2_Month",
+                "query": {
+                  "datasetName": "a3dceb7c",
+                  "fields": [
+                    {
+                      "name": "Month",
+                      "expression": "`Month`"
+                    },
+                    {
+                      "name": "Month_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Month",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "Month",
+                    "queryName": "dashboards/01f1d29ad5d21c9491cf4e30d6884cf8/datasets/01f1d29afe91118083c846eee538d3d2_Month"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 2,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "99eaab0c",
+            "queries": [
+              {
+                "name": "dashboards/01f1d29ad5d21c9491cf4e30d6884cf8/datasets/01f1d29afe91118083c846eee538d3d2_Date",
+                "query": {
+                  "datasetName": "a3dceb7c",
+                  "fields": [
+                    {
+                      "name": "Date",
+                      "expression": "`Date`"
+                    },
+                    {
+                      "name": "Date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "Date",
+                    "queryName": "dashboards/01f1d29ad5d21c9491cf4e30d6884cf8/datasets/01f1d29afe91118083c846eee538d3d2_Date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "80186b68",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "b877aa1a",
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": []
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
