@@ -1,5 +1,3 @@
-# databricks-lakehouse-in-action-workshop
-
 # Databricks SQL in Action: Intelligent Data Warehousing, Analytics & BI
 
 Hands-on workshop lab completed through **Databricks**, exploring end-to-end data warehousing, governance, AI-assisted analytics, business intelligence, and workflow orchestration using **Databricks SQL** and **Unity Catalog**.
